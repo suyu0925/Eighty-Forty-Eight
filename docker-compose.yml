@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  backend:
+    build: ./backend
+    container_name: eighty-forty-eight-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+
+  frontend:
+    build: ./frontend
+    container_name: eighty-forty-eight-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # If client-side fetches directly (not used due to rewrite), but good to have
+      - NEXT_PUBLIC_API_URL=/api
+    depends_on:
+      - backend
+
+volumes:
+  redis_data:
